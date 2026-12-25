@@ -4,18 +4,29 @@ import cartes.CarteTactique;
 import partie.Partie;
 import plateau.Plateau;
 
+/**
+ * Action consistant à jouer une carte Tactique.
+ */
 public class JouerTactique implements Action {
 
-	/**
-	 * 
-	 */
 	private static final long serialVersionUID = 1L;
+	/**
+	 * Carte Tactique jouée.
+	 */
 	private final CarteTactique carte;
 	
+	/**
+	 * Crée l'action.
+	 * @param carte la carte, dont la cible est déjà choisie
+	 */
 	public JouerTactique(CarteTactique carte) { 
 		this.carte = carte;
 	}
 	
+	/**
+	 * Donne la carte jouée.
+	 * @return la carte
+	 */
 	public CarteTactique getCarte() {
 		return carte;
 	}

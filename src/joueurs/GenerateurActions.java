@@ -22,31 +22,66 @@ final class GenerateurActions {
 
     /** Score attribué à une pose par la stratégie appelante. */
     interface ScorerPose {
+        /**
+         * Note la pose d'une carte sur une borne.
+         * @param carte la carte
+         * @param borne la borne
+         * @return la note
+         */
         int scorer(Carte carte, Borne borne);
     }
 
     /** Action différée : la cible d'une ruse n'est fixée qu'au moment du choix final. */
     static final class Candidat {
+        /**
+         * Note du coup.
+         */
         private final int score;
+        /**
+         * Fournit l'action quand le coup est choisi.
+         */
         private final Supplier<Action> constructeur;
 
+        /**
+         * Coup légal envisagé par un joueur virtuel.
+         * @param score note du coup
+         * @param constructeur fabrique de l'action
+         */
         Candidat(int score, Supplier<Action> constructeur) {
             this.score = score;
             this.constructeur = constructeur;
         }
 
+        /**
+         * Donne la note du coup.
+         * @return la note
+         */
         int getScore() {
             return score;
         }
 
+        /**
+         * Construit l'action et prépare sa cible.
+         * @return l'action
+         */
         Action construire() {
             return constructeur.get();
         }
     }
 
+    /**
+     * Constructeur privé : classe utilitaire non instanciable.
+     */
     private GenerateurActions() {
     }
 
+    /**
+     * Liste les coups légaux du joueur avec leur note.
+     * @param joueur le joueur
+     * @param partie la partie
+     * @param scorerPose fonction de notation d'une pose
+     * @return les coups candidats
+     */
     static List<Candidat> generer(Joueur joueur, Partie partie, ScorerPose scorerPose) {
         List<Candidat> candidats = new ArrayList<>();
         List<Borne> bornes = partie.getPlateau().getBornes();
@@ -132,26 +167,6 @@ final class GenerateurActions {
                                 }));
                             }
                         }
-                     // Possibilité de défausser la carte ciblée.
-                        stratege.cibler(source, cible, null);
-
-                        Action actionDefausse = new JouerTactique(stratege);
-
-                        if (actionDefausse.estValide(partie, joueur)) {
-
-                            final Borne sourceFinale = source;
-                            final Combattante carteFinale = cible;
-
-                            // On pénalise la défausse et davantage les cartes de forte valeur.
-                            int scoreDefausse = -5 - valeur(cible);
-
-                            candidats.add(new Candidat(scoreDefausse, () -> {
-
-                                stratege.cibler(sourceFinale, carteFinale, null);
-
-                                return new JouerTactique(stratege);
-                            }));
-                        }
                     }
                 }
             } else if (carte instanceof Traitre) {
@@ -176,7 +191,6 @@ final class GenerateurActions {
                                 }));
                             }
                         }
-                  
                     }
                 }
             } else if (carte instanceof ChasseurDeTete) {
@@ -190,6 +204,11 @@ final class GenerateurActions {
         return candidats;
     }
 
+    /**
+     * Valeur d'une carte ; maximale pour une troupe d'élite non fixée.
+     * @param carte la carte
+     * @return la valeur
+     */
     private static int valeur(Combattante carte) {
         if (carte instanceof TroupeElite && !((TroupeElite) carte).estFixee()) {
             int maximum = 0;

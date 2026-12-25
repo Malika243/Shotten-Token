@@ -15,8 +15,17 @@ import plateau.Borne;
 public abstract class TroupeElite extends CarteTactique implements Combattante {
 
 	private static final long serialVersionUID = 1L;
+	/**
+	 * Valeur fixée pour la carte.
+	 */
 	private int valeur;
+	/**
+	 * Couleur fixée pour la carte.
+	 */
 	private Couleur couleur;
+	/**
+	 * Borne choisie pour poser la carte.
+	 */
 	private Borne borneCible;
 
 	/**

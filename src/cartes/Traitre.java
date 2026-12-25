@@ -12,8 +12,17 @@ import plateau.Borne;
 public class Traitre extends Ruse {
 
 	private static final long serialVersionUID = 1L;
+	/**
+	 * Borne où se trouve la carte adverse.
+	 */
 	private Borne borneSource;
+	/**
+	 * Carte Clan adverse à prendre.
+	 */
 	private Combattante carteCible;
+	/**
+	 * Borne du joueur qui reçoit la carte.
+	 */
 	private Borne borneDestination;
 
 	/**

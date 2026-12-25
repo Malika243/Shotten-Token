@@ -11,6 +11,9 @@ public final class FabriqueCartes implements Serializable{
 
 	private static final long serialVersionUID = 1L;
 
+	/**
+	 * Constructeur privé : classe utilitaire non instanciable.
+	 */
 	private FabriqueCartes() {
 		// Classe utilitaire : pas d'instance.
 	}

@@ -28,8 +28,18 @@ import vue.Terminal;
 public class StrategieHumaine implements StrategieJeu {
 
 	private static final long serialVersionUID = 1L;
+	/**
+	 * Nom du fichier de sauvegarde.
+	 */
 	private static final String FICHIER_SAUVEGARDE = "sauvegarde.ser";
 
+	/**
+	 * Lit un entier compris entre deux bornes, en redemandant si besoin.
+	 * @param message question affichée
+	 * @param min minimum
+	 * @param max maximum
+	 * @return l'entier saisi
+	 */
 	private int lireEntier(String message, int min, int max) {
 		while (true) {
 			System.out.print(message);
@@ -45,6 +55,11 @@ public class StrategieHumaine implements StrategieJeu {
 		}
 	}
 
+	/**
+	 * Affiche le plateau et la main.
+	 * @param joueur le joueur
+	 * @param plateau le plateau
+	 */
 	private void afficherMain(Joueur joueur, Plateau plateau) {
 		Affichage.plateau(plateau);
 		System.out.println("Main de " + joueur.getNom() + " :");
@@ -83,6 +98,10 @@ public class StrategieHumaine implements StrategieJeu {
 		}
 	}
 
+	/**
+	 * Sauvegarde la partie et propose de quitter.
+	 * @param partie la partie
+	 */
 	private void sauvegarder(Partie partie) {
 		try {
 			GestionSauvegarde.sauvegarder(partie, FICHIER_SAUVEGARDE);
@@ -199,6 +218,12 @@ public class StrategieHumaine implements StrategieJeu {
 		return numero == 0 ? null : choix.get(numero - 1);
 	}
 
+	/**
+	 * Demande un numéro de borne.
+	 * @param plateau le plateau
+	 * @param message question affichée
+	 * @return la borne choisie
+	 */
 	private Borne lireBorne(Plateau plateau, String message) {
 		return plateau.getBorne(this.lireEntier(message, 1, 9) - 1);
 	}

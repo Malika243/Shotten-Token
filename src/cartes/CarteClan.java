@@ -12,7 +12,13 @@ public class CarteClan extends Carte implements Combattante {
 	/** Valeur maximale d'une carte Clan. */
 	public static final int VALEUR_MAX = 9;
 
+	/**
+	 * Couleur de la carte.
+	 */
 	private final Couleur couleur;
+	/**
+	 * Valeur de la carte, de 1 à 9.
+	 */
 	private final int valeur;
 
 	/**

@@ -17,11 +17,19 @@ import plateau.Plateau;
 public abstract class StrategieParScore implements StrategieJeu {
 
     private static final long serialVersionUID = 1L;
+    /**
+     * Départage au hasard les coups de même note.
+     */
     private final Random random = new Random();
 
     /** Calcule l'intérêt de poser une carte sur une borne. */
     public abstract int scorer(Carte carte, Borne borne, Joueur joueur);
 
+    /**
+     * Valeur d'une carte ; 0 pour une carte non combattante.
+     * @param carte la carte
+     * @return la valeur
+     */
     int valeurDe(Carte carte) {
         if (carte instanceof TroupeElite && !((TroupeElite) carte).estFixee()) {
             int maximum = 0;
@@ -36,10 +44,22 @@ public abstract class StrategieParScore implements StrategieJeu {
         return 0;
     }
 
+    /**
+     * Compte les cartes du joueur sur une borne.
+     * @param borne la borne
+     * @param joueur le joueur
+     * @return le nombre
+     */
     int nbCartes(Borne borne, Joueur joueur) {
         return borne.formationDe(joueur).getNombreCartes();
     }
 
+    /**
+     * Compte les cartes de l'adversaire sur une borne.
+     * @param borne la borne
+     * @param joueur le joueur
+     * @return le nombre
+     */
     int nbCartesAdverses(Borne borne, Joueur joueur) {
         return borne.formationDe(borne.getJoueur1() == joueur
                 ? borne.getJoueur2() : borne.getJoueur1()).getNombreCartes();

@@ -3,11 +3,11 @@ package joueurs;
 import cartes.Carte;
 import plateau.Borne;
 
+/**
+ * Stratégie qui privilégie les bornes où l'adversaire est le plus avancé.
+ */
 public class StrategieDefensive extends StrategieParScore {
 	
-	/**
-	 * 
-	 */
 	private static final long serialVersionUID = 1L;
 
 	@Override

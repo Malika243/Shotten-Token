@@ -7,21 +7,52 @@ import java.util.List;
 import cartes.*;
 import joueurs.Joueur;
 
+/**
+ * Borne de la frontière, avec la formation de chaque joueur.
+ */
 public class Borne implements Serializable{
 	
-	/**
-	 * 
-	 */
 	private static final long serialVersionUID = 1L;
+	/**
+	 * Position sur la frontière, de 0 à 8.
+	 */
 	private int position; 
+	/**
+	 * Joueur ayant revendiqué la borne, ou null.
+	 */
 	private Joueur proprietaire=null;
+	/**
+	 * Règle de comparaison des formations.
+	 */
 	private RegleRevendication regle;
+	/**
+	 * Premier joueur.
+	 */
 	private Joueur joueur1;
+	/**
+	 * Second joueur.
+	 */
 	private Joueur joueur2;
+	/**
+	 * Formation du premier joueur.
+	 */
 	private Formation formation1;
+	/**
+	 * Formation du second joueur.
+	 */
 	private Formation formation2;
+	/**
+	 * Mode de combat appliqué, ou null.
+	 */
 	private ModeCombat mode;
 	
+	/**
+	 * Crée une borne.
+	 * @param position sa position
+	 * @param regle la règle
+	 * @param joueur1 premier joueur
+	 * @param joueur2 second joueur
+	 */
 	public Borne(int position, RegleRevendication regle, Joueur joueur1, Joueur joueur2) {
 		
 		this.position = position;
@@ -33,6 +64,11 @@ public class Borne implements Serializable{
 		this.mode=null;
 	}
 	
+	/**
+	 * Donne l'autre joueur.
+	 * @param joueur le joueur
+	 * @return son adversaire
+	 */
 	private Joueur adversaire(Joueur joueur) {
 	    if (joueur == this.joueur1) {
 	        return this.joueur2;
@@ -43,10 +79,21 @@ public class Borne implements Serializable{
 	    throw new IllegalStateException("Ce joueur n'est pas sur cette borne.");
 	}
 
+	/**
+	 * Indique si le joueur peut poser une carte.
+	 * @param joueur le joueur
+	 * @return true si la pose est possible
+	 */
 	public boolean peutPoser(Joueur joueur) {
 	    return !this.estRevendiquee() && !this.formationDe(joueur).estComplete();
 	}
 
+	/**
+	 * Pose une carte et note l'ordre de complétion.
+	 * @param carte la carte
+	 * @param joueur le joueur
+	 * @throws IllegalStateException si la borne est revendiquée
+	 */
 	public void poser(Combattante carte, Joueur joueur) {
 	    if (this.estRevendiquee()) {
 	        throw new IllegalStateException("Borne déjà revendiquée.");
@@ -62,6 +109,12 @@ public class Borne implements Serializable{
 	    }
 	}
 
+	/**
+	 * Retire une carte de la formation d'un joueur.
+	 * @param carte la carte
+	 * @param joueur le joueur
+	 * @throws IllegalStateException si la borne est revendiquée
+	 */
 	public void retirer(Combattante carte, Joueur joueur) {
 	    if (this.estRevendiquee()) {
 	        throw new IllegalStateException("Borne déjà revendiquée.");
@@ -70,6 +123,9 @@ public class Borne implements Serializable{
 	    this.corrigerOrdres();
 	}
 	
+	/**
+	 * Met à jour les ordres de complétion.
+	 */
 	private void corrigerOrdres() {
 	    if (!this.formation1.estComplete()) {
 	        this.formation1.setOrdreCompletion(0);
@@ -85,6 +141,11 @@ public class Borne implements Serializable{
 	    }
 	}
 
+	/**
+	 * Revendique la borne quand les deux formations sont complètes.
+	 * @param joueur le demandeur
+	 * @return true si la revendication réussit
+	 */
 	public boolean revendiquer(Joueur joueur) {
 	    Formation mienne = this.formationDe(joueur);
 	    Formation adverse = this.formationDe(this.adversaire(joueur));
@@ -98,6 +159,12 @@ public class Borne implements Serializable{
 	    return false;
 	}
 	
+	/**
+	 * Revendique la borne si l'adversaire ne peut plus gagner.
+	 * @param joueur le demandeur
+	 * @param possibles cartes que l'adversaire pourrait encore poser
+	 * @return true si la preuve est établie
+	 */
 	public boolean revendiquerAvecPreuve(Joueur joueur, List<Combattante> possibles) {
 		if (this.estRevendiquee()) {
 			return false;
@@ -119,6 +186,12 @@ public class Borne implements Serializable{
 	}
 	
 	
+	/**
+	 * Donne la formation d'un joueur.
+	 * @param joueur le joueur
+	 * @return sa formation
+	 * @throws IllegalStateException si le joueur est inconnu
+	 */
 	public Formation formationDe(Joueur joueur) {
 		if (joueur == this.joueur1) {
 			return this.formation1;
@@ -131,10 +204,24 @@ public class Borne implements Serializable{
 		}	
 	}
 	
+	/**
+	 * Indique si une formation d'essai bat une combinaison.
+	 * @param essai formation testée
+	 * @param maCombinaison combinaison à battre
+	 * @return true si elle est battue
+	 */
 	private boolean battu(Formation essai, Combinaison maCombinaison) {
 		return this.regle.evaluer(essai).compareTo(maCombinaison) > 0;
 	}
 
+	/**
+	 * Essaie récursivement de compléter la formation adverse.
+	 * @param essai formation testée
+	 * @param possibles cartes disponibles
+	 * @param debut indice de départ
+	 * @param maCombinaison combinaison à battre
+	 * @return true si un complément gagne
+	 */
 	private boolean peutBattre(Formation essai, List<Combattante> possibles,
             int debut, Combinaison maCombinaison) {
 		if (essai.estComplete()) {
@@ -156,6 +243,11 @@ public class Borne implements Serializable{
 		return false;
 	}
 	
+	/**
+	 * Indique si la formation contient un Joker.
+	 * @param formation la formation
+	 * @return true si oui
+	 */
 	private boolean contientJoker(Formation formation) {
 		for (Combattante carte : formation.getCartes()) {
 			if (carte instanceof Joker) return true;
@@ -163,6 +255,10 @@ public class Borne implements Serializable{
 		return false;
 	}
 
+	/**
+	 * Porte les formations à quatre cartes.
+	 * @throws IllegalStateException si la borne est revendiquée
+	 */
 	public void passerEnCombatDeBoue() {
 		if (this.estRevendiquee()) {
 			throw new IllegalStateException("Borne déjà revendiquée.");
@@ -175,26 +271,50 @@ public class Borne implements Serializable{
 	
 
 	
+	/**
+	 * Donne la position.
+	 * @return la position
+	 */
 	public int getPosition() {
 		return position;
 	}
 
+	/**
+	 * Donne le premier joueur.
+	 * @return ce joueur
+	 */
 	public Joueur getJoueur1() {
 		return joueur1;
 	}
 	
+	/**
+	 * Donne le second joueur.
+	 * @return ce joueur
+	 */
 	public Joueur getJoueur2() {
 		return joueur2;
 	}
 
+	/**
+	 * Donne la première formation.
+	 * @return la formation
+	 */
 	public Formation getFormation1() {
 		return formation1;
 	}
 
+	/**
+	 * Donne la seconde formation.
+	 * @return la formation
+	 */
 	public Formation getFormation2() {
 		return formation2;
 	}
 	
+	/**
+	 * Indique si la borne est revendiquée.
+	 * @return true si elle l'est
+	 */
 	public boolean estRevendiquee() {
 		if (proprietaire != null) {
 			return true;
@@ -205,21 +325,42 @@ public class Borne implements Serializable{
 	}
 	
 
+	/**
+	 * Donne le propriétaire.
+	 * @return le joueur ou null
+	 */
 	public Joueur getProprietaire() {
 		return proprietaire;
 	}
 
+	/**
+	 * Donne la règle appliquée.
+	 * @return la règle
+	 */
 	public RegleRevendication getRegle() {
 		return regle;
 	}
 
+	/**
+	 * Change la règle.
+	 * @param regle la nouvelle règle
+	 */
 	public void setRegle(RegleRevendication regle) {
 		this.regle = regle;
 	}
+	/**
+	 * Indique si un mode de combat est appliqué.
+	 * @return true si oui
+	 */
 	public boolean aUnMode() {
 	    return this.mode != null;
 	}
 	
+	/**
+	 * Applique un mode de combat.
+	 * @param mode le mode
+	 * @throws IllegalStateException si le mode est impossible
+	 */
 	public void appliquerMode(ModeCombat mode) {
 	    if (this.estRevendiquee() || this.aUnMode()) {
 	        throw new IllegalStateException("Mode impossible sur cette borne.");
@@ -232,6 +373,10 @@ public class Borne implements Serializable{
 	
 	}
 	
+	/**
+	 * Donne le mode appliqué.
+	 * @return le mode ou null
+	 */
 	public ModeCombat getMode() {
 		return this.mode;
 	}

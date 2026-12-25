@@ -13,7 +13,13 @@ import java.util.List;
 public class ExtensionPerso implements Extension {
 
     private static final long serialVersionUID = 1L;
+	/**
+	 * Nom de l'extension.
+	 */
 	private final String nom;
+    /**
+     * Cartes apportées par l'extension.
+     */
     private final List<Carte> cartes = new ArrayList<>();
 
     /**

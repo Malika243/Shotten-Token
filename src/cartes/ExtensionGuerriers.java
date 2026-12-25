@@ -7,6 +7,9 @@ public class ExtensionGuerriers extends ExtensionPerso {
 
 	private static final long serialVersionUID = 1L;
 
+	/**
+	 * Crée l'extension Guerriers et ses cartes.
+	 */
 	public ExtensionGuerriers() {
 		super("Guerriers");
 		this.ajouterCarte(new Mercenaire());

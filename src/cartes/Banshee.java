@@ -11,7 +11,13 @@ import plateau.Borne;
 public class Banshee extends Ruse {
 
 	private static final long serialVersionUID = 1L;
+	/**
+	 * Borne où se trouve la carte visée.
+	 */
 	private Borne borneSource;
+	/**
+	 * Carte adverse à défausser.
+	 */
 	private Combattante carteCible;
 
 	/**

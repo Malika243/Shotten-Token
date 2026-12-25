@@ -6,17 +6,28 @@ import cartes.*;
 import partie.Partie;
 import plateau.Borne;
 
+/**
+ * Action de poser une carte Clan ou une troupe d'élite sur une borne.
+ */
 public class PoserCarte implements Action, Serializable{
 	
-	/**
-	 * 
-	 */
 	private static final long serialVersionUID = 1L;
+	/**
+	 * Carte à poser.
+	 */
 	private final  Carte carte;
+	/**
+	 * Position de la borne, de 0 à 8.
+	 */
 	private  final int positionBorne;
 	
 	
 
+	/**
+	 * Crée l'action.
+	 * @param carte la carte
+	 * @param positionBorne position de la borne
+	 */
 	public PoserCarte(Carte carte, int positionBorne) {
 		this.carte = carte;
 		this.positionBorne = positionBorne;
@@ -24,12 +35,20 @@ public class PoserCarte implements Action, Serializable{
 
 
 
+	/**
+	 * Donne la carte.
+	 * @return la carte
+	 */
 	public Carte getCarte() {
 		return carte;
 	}
 
 
 
+	/**
+	 * Donne la position visée.
+	 * @return la position
+	 */
 	public int getPositionBorne() {
 		return positionBorne;
 	}

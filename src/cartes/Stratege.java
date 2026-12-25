@@ -11,8 +11,17 @@ import plateau.Borne;
 public class Stratege extends Ruse {
 
 	private static final long serialVersionUID = 1L;
+	/**
+	 * Borne de départ de la carte déplacée.
+	 */
 	private Borne borneSource;
+	/**
+	 * Carte du joueur à déplacer.
+	 */
 	private Combattante carteCible;
+	/**
+	 * Borne d'arrivée, ou null pour défausser.
+	 */
 	private Borne borneDestination;
 
 	/**

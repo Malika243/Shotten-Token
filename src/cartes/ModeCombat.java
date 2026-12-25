@@ -16,6 +16,9 @@ import plateau.RegleRevendication;
 public abstract class ModeCombat extends CarteTactique implements Serializable {
 
 	private static final long serialVersionUID = 1L;
+	/**
+	 * Borne sur laquelle le mode s'applique.
+	 */
 	private Borne borneCible;
 
 	/**

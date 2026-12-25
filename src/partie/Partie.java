@@ -29,23 +29,72 @@ import plateau.RegleStandard;
 public class Partie implements Serializable {
 
 	private static final long serialVersionUID = 1L;
+	/**
+	 * Points marqués par le vainqueur d'une manche.
+	 */
 	private static final int POINTS_VICTOIRE = 5;
+	/**
+	 * Instance unique (patron Singleton).
+	 */
 	private static Partie instance;
 
+	/**
+	 * Les deux joueurs.
+	 */
 	private final Joueur[] joueurs = new Joueur[2];
+	/**
+	 * Indique si la variante Tactique est active.
+	 */
 	private boolean tactique;
+	/**
+	 * Extensions choisies.
+	 */
 	private List<Extension> extensions = new ArrayList<>();
+	/**
+	 * Nombre de manches prévues.
+	 */
 	private int nbManches;
+	/**
+	 * Numéro de la manche en cours.
+	 */
 	private int mancheCourante = 1;
+	/**
+	 * Indique si une manche est commencée.
+	 */
 	private boolean mancheEnCours;
+	/**
+	 * Indice du joueur dont c'est le tour.
+	 */
 	private int courant;
+	/**
+	 * Plateau de la manche.
+	 */
 	private Plateau plateau;
+	/**
+	 * Pioche des cartes Clan.
+	 */
 	private Paquet pioche;
+	/**
+	 * Pioche des cartes Tactique.
+	 */
 	private Paquet piocheTactique;
+	/**
+	 * Défausse.
+	 */
 	private Paquet defausse;
+	/**
+	 * Toutes les cartes de la manche.
+	 */
 	private List<Carte> toutesLesCartes = new ArrayList<>();
+	/**
+	 * Donne la liste des observateurs, créée si besoin.
+	 * @return les observateurs
+	 */
 	private transient List<ObservateurPartie> observateurs;
 
+	/**
+	 * Constructeur privé (patron Singleton).
+	 */
 	private Partie() {
 		// Constructeur privé : on passe par getInstance().
 	}
@@ -86,6 +135,10 @@ public class Partie implements Serializable {
 		this.mancheEnCours = false;
 	}
 
+	/**
+	 * Donne la taille de la main selon la variante.
+	 * @return 7 en variante Tactique, 6 sinon
+	 */
 	private int tailleMain() {
 		return this.tactique ? 7 : 6;
 	}
@@ -188,6 +241,11 @@ public class Partie implements Serializable {
 		return possibles;
 	}
 
+	/**
+	 * Indique si le joueur a un Joker sur le plateau.
+	 * @param joueur le joueur
+	 * @return true si c'est le cas
+	 */
 	private boolean aDejaUnJoker(Joueur joueur) {
 		for (Borne borne : this.plateau.getBornes()) {
 			for (Combattante carte : borne.formationDe(joueur).getCartes()) {
@@ -197,6 +255,10 @@ public class Partie implements Serializable {
 		return false;
 	}
 
+	/**
+	 * Fait piocher le joueur s'il a une main incomplète.
+	 * @param joueur le joueur
+	 */
 	private void piocher(Joueur joueur) {
 		if (joueur.getMain().size() >= this.tailleMain()) {
 			return;
@@ -276,10 +338,18 @@ public class Partie implements Serializable {
 		return vainqueur;
 	}
 
+	/**
+	 * Abonne un observateur aux événements.
+	 * @param observateur l'observateur
+	 */
 	public void ajouterObservateur(ObservateurPartie observateur) {
 		this.observateurs().add(observateur);
 	}
 
+	/**
+	 * Donne la liste des observateurs, créée si besoin.
+	 * @return les observateurs
+	 */
 	private List<ObservateurPartie> observateurs() {
 		if (this.observateurs == null) {
 			this.observateurs = new ArrayList<>();
@@ -287,32 +357,61 @@ public class Partie implements Serializable {
 		return this.observateurs;
 	}
 
+	/**
+	 * Transmet un message aux observateurs.
+	 * @param message le message
+	 */
 	private void evenement(String message) {
 		for (ObservateurPartie observateur : this.observateurs()) {
 			observateur.evenement(this, message);
 		}
 	}
 
+	/**
+	 * Donne l'adversaire d'un joueur.
+	 * @param j le joueur
+	 * @return son adversaire
+	 */
 	public Joueur getAdversaire(Joueur j) {
 		return j == this.joueurs[0] ? this.joueurs[1] : this.joueurs[0];
 	}
 
+	/**
+	 * Donne le plateau.
+	 * @return le plateau
+	 */
 	public Plateau getPlateau() {
 		return this.plateau;
 	}
 
+	/**
+	 * Donne la pioche Clan.
+	 * @return la pioche
+	 */
 	public Paquet getPioche() {
 		return this.pioche;
 	}
 
+	/**
+	 * Donne la pioche Tactique.
+	 * @return la pioche
+	 */
 	public Paquet getPiocheTactique() {
 		return this.piocheTactique;
 	}
 
+	/**
+	 * Donne la défausse.
+	 * @return la défausse
+	 */
 	public Paquet getDefausse() {
 		return this.defausse;
 	}
 
+	/**
+	 * Donne les joueurs.
+	 * @return les deux joueurs
+	 */
 	public Joueur[] getJoueurs() {
 		return this.joueurs;
 	}

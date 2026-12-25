@@ -24,13 +24,27 @@ import partie.Partie;
  */
 public class Terminal {
 
+	/**
+	 * Lecteur commun des saisies clavier.
+	 */
 	public static final Scanner SAISIE = new Scanner(System.in);
+	/**
+	 * Nom du fichier de sauvegarde.
+	 */
 	private static final String FICHIER_SAUVEGARDE = "sauvegarde.ser";
 
+	/**
+	 * Constructeur privé : classe non instanciable.
+	 */
 	private Terminal() {
 		// Classe utilitaire : pas d'instance.
 	}
 
+	/**
+	 * Pose une question oui/non.
+	 * @param question la question
+	 * @return true pour oui
+	 */
 	private static boolean lireOuiNon(String question) {
 		while (true) {
 			System.out.print(question + " (o/n) : ");
@@ -44,6 +58,13 @@ public class Terminal {
 		}
 	}
 
+	/**
+	 * Lit un entier compris entre deux bornes.
+	 * @param question la question
+	 * @param min minimum
+	 * @param max maximum
+	 * @return l'entier saisi
+	 */
 	private static int lireEntier(String question, int min, int max) {
 		while (true) {
 			System.out.print(question);
@@ -59,6 +80,11 @@ public class Terminal {
 		}
 	}
 
+	/**
+	 * Crée un joueur à partir des réponses saisies.
+	 * @param numero numéro du joueur
+	 * @return le joueur
+	 */
 	private static Joueur creerJoueur(int numero) {
 		if (lireOuiNon("Joueur " + numero + " physique")) {
 			System.out.print("Nom : ");
@@ -80,45 +106,28 @@ public class Terminal {
 		return new JoueurVirtuel(nom, strategie);
 	}
 
+	/**
+	 * Configure une nouvelle partie.
+	 * @return la partie
+	 */
 	private static Partie nouvellePartie() {
 		Joueur j1 = creerJoueur(1);
 		Joueur j2 = creerJoueur(2);
 		boolean tactique = lireOuiNon("Variante tactique");
 		List<Extension> extensions = new ArrayList<>();
-
-		boolean guerriers = lireOuiNon(
-		    "Ajouter l'extension Guerriers (Mercenaires)"
-		);
-
-		if (guerriers) {
-
-		    if (!tactique) {
-		        System.out.println(
-		            "Attention : l'extension Guerriers contient des "
-		            + "cartes Tactiques."
-		        );
-
-		        tactique = lireOuiNon(
-		            "Activer la variante tactique pour utiliser Guerriers ?"
-		        );
-		    }
-
-		    if (tactique) {
-		        extensions.add(new ExtensionGuerriers());
-		    } else {
-		        System.out.println(
-		            "Extension Guerriers désactivée : "
-		            + "la variante tactique est nécessaire."
-		        );
-		    }
+		if (lireOuiNon("Ajouter l'extension Guerriers (nouvelles cartes)")) {
+			extensions.add(new ExtensionGuerriers());
 		}
-		
 		int nbManches = lireEntier("Nombre de manches : ", 1, 9);
 		Partie partie = Partie.getInstance();
 		partie.configurer(j1, j2, tactique, extensions, nbManches);
 		return partie;
 	}
 
+	/**
+	 * Propose de reprendre une partie sauvegardée.
+	 * @return la partie, ou null
+	 */
 	private static Partie reprendrePartie() {
 		try {
 			return GestionSauvegarde.charger(FICHIER_SAUVEGARDE);
@@ -128,6 +137,10 @@ public class Terminal {
 		}
 	}
 
+	/**
+	 * Point d'entrée de l'application.
+	 * @param args arguments non utilisés
+	 */
 	public static void main(String[] args) {
 		System.out.println("=== SCHOTTEN TOTTEN ===");
 		Partie partie = null;

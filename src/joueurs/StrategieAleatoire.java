@@ -14,6 +14,9 @@ import plateau.Borne;
 public class StrategieAleatoire implements StrategieJeu {
 
     private static final long serialVersionUID = 1L;
+    /**
+     * Générateur utilisé pour les choix au hasard.
+     */
     private final Random random = new Random();
 
     @Override
