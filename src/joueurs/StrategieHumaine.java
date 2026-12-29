@@ -3,6 +3,9 @@ package joueurs;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.LinkedHashMap;
+import controleur.*;
 
 import Sauvegarder.GestionSauvegarde;
 import cartes.Banshee;
@@ -19,8 +22,7 @@ import partie.Partie;
 import plateau.Borne;
 import plateau.Formation;
 import plateau.Plateau;
-import vue.Affichage;
-import vue.Terminal;
+
 
 /**
  * Stratégie d'un joueur physique : les choix sont demandés au clavier.
@@ -32,48 +34,55 @@ public class StrategieHumaine implements StrategieJeu {
 	 * Nom du fichier de sauvegarde.
 	 */
 	private static final String FICHIER_SAUVEGARDE = "sauvegarde.ser";
-
-	/**
-	 * Lit un entier compris entre deux bornes, en redemandant si besoin.
-	 * @param message question affichée
-	 * @param min minimum
-	 * @param max maximum
-	 * @return l'entier saisi
-	 */
-	private int lireEntier(String message, int min, int max) {
+	
+	/** Pose une question jusqu'à obtenir un des choix proposés. */
+	
+	private int choisir(Plateau plateau, String question, Map<String, String> choix) {
 		while (true) {
-			System.out.print(message);
-			try {
-				int valeur = Integer.parseInt(Terminal.SAISIE.nextLine().trim());
-				if (valeur >= min && valeur <= max) {
-					return valeur;
-				}
-			} catch (NumberFormatException e) {
-				// saisie non numérique : on redemande
+			String r = Controleur.getInstance().demander(new Demande(plateau, question,choix, false));
+			if (choix.containsKey(r)) {
+				return Integer.parseInt(r);
 			}
-			System.out.println("Entrez un nombre entre " + min + " et " + max + ".");
+			this.informer("Réponse non proposée, recommencez");
 		}
 	}
-
-	/**
-	 * Affiche le plateau et la main.
-	 * @param joueur le joueur
-	 * @param plateau le plateau
-	 */
-	private void afficherMain(Joueur joueur, Plateau plateau) {
-		Affichage.plateau(plateau);
-		System.out.println("Main de " + joueur.getNom() + " :");
-		for (int i = 0; i < joueur.getMain().size(); i++) {
-			System.out.println((i + 1) + " : " + joueur.getMain().get(i));
+	
+	/** Envoie un message à toutes les vues. */
+	
+	private void informer(String texte) {
+		Controleur.getInstance().message(texte);
+	}
+	
+	/** Numérote les éléments d'une liste à partir de 1. */
+	
+	private Map<String, String> numeroter(List<?> elements){
+		Map<String, String> choix = new LinkedHashMap<>();
+		for (int i = 0; i < elements.size(); i++) {
+			choix.put(String.valueOf(i+1),  String.valueOf(elements.get(i)));
+			
 		}
+		return choix;
+	}
+	
+	/** Donne un choix numéroté pour chaque borne de la liste. */
+	
+	private Map<String, String> libellesBornes(List<Borne> bornes){
+		List<String> noms = new ArrayList<>();
+		for (Borne borne : bornes)	{
+			noms.add("Borne "+ (borne.getPosition()+1));
+		}
+		return this.numeroter(noms);
 	}
 
 	@Override
 	public Action choisirAction(Joueur joueur, Partie partie) {
 		while (true) {
-			this.afficherMain(joueur, partie.getPlateau());
-			int numero = this.lireEntier("Numero de la carte (0 pour passer, -1 pour sauvegarder) : ", -1,
-					joueur.getMain().size());
+			Map<String, String> choix = this.numeroter(joueur.getMain());
+			choix.put("0", "Passer");
+			choix.put("-1", "Sauvegarder");
+			int numero = this.choisir(partie.getPlateau(),
+			        "Défausse : " + partie.getDefausse().getCartes()
+			        + "\n" + joueur.getNom() + ", choisissez une carte :", choix);
 			if (numero == -1) {
 				this.sauvegarder(partie);
 			} else if (numero == 0) {
@@ -81,19 +90,19 @@ public class StrategieHumaine implements StrategieJeu {
 				if (passer.estValide(partie, joueur)) {
 					return passer;
 				}
-				System.out.println("Vous ne pouvez pas passer : une carte Clan est encore jouable.");
+				this.informer("Vous ne pouvez pas passer : une carte Clan est encore jouable.");
 			} else {
 				Carte carte = joueur.getMain().get(numero - 1);
 				if (carte instanceof CarteTactique
 						&& !((CarteTactique) carte).peutEtreJouee(partie, joueur)) {
-					System.out.println("Cette carte Tactique ne peut pas être jouée maintenant (limite ou cible indisponible).");
+					this.informer("Cette carte Tactique ne peut pas être jouée maintenant (limite ou cible indisponible).");
 					continue;
 				}
 				Action coup = this.construireAction(carte, joueur, partie);
 				if (coup != null && coup.estValide(partie, joueur)) {
 					return coup;
 				}
-				System.out.println("Coup impossible, recommencez.");
+				this.informer("Coup impossible, recommencez.");
 			}
 		}
 	}
@@ -106,20 +115,18 @@ public class StrategieHumaine implements StrategieJeu {
 		try {
 			GestionSauvegarde.sauvegarder(partie, FICHIER_SAUVEGARDE);
 		} catch (IOException e) {
-			System.out.println("Sauvegarde impossible : " + e.getMessage());
+			this.informer("Sauvegarde impossible : " + e.getMessage());
 			return;
 		}
-		System.out.println(">>> Partie sauvegardée !");
-		String reponse = "";
-		while (!reponse.equals("o") && !reponse.equals("n")) {
-			System.out.print("Continuer la partie ? (o/n) : ");
-			reponse = Terminal.SAISIE.nextLine().trim().toLowerCase();
-		}
-		if (reponse.equals("n")) {
-			System.out.println("A bientôt ! Relancez le jeu pour reprendre la partie.");
-			System.exit(0);
-		}
+		Map<String, String> choix = new LinkedHashMap<>();
+	    choix.put("1", "Continuer");
+	    choix.put("2", "Quitter");
+	    if (this.choisir(null, "Partie sauvegardée. Que faire ?", choix) == 2) {
+	        this.informer("À bientôt !");
+	        System.exit(0);
+	    }
 	}
+
 
 	/**
 	 * Construit l'action correspondant à la carte choisie, en demandant sa cible au joueur.
@@ -130,7 +137,8 @@ public class StrategieHumaine implements StrategieJeu {
 		Plateau plateau = partie.getPlateau();
 		Joueur adversaire = partie.getAdversaire(joueur);
 		if (carte instanceof Combattante) {
-			return new PoserCarte(carte, this.lireEntier("Numero de la borne (1 a 9) : ", 1, 9) - 1);
+			return new PoserCarte(carte, this.choisir(null, "Sur quelle borne ?",
+			        this.libellesBornes(plateau.getBornes())) - 1);
 		}
 		if (!(carte instanceof CarteTactique)) {
 			return null;
@@ -200,34 +208,20 @@ public class StrategieHumaine implements StrategieJeu {
 	}
 
 	/** Demande un choix parmi une liste déjà filtrée de bornes légales. */
-	private Borne choisirBorneParmi(List<Borne> choix, String message) {
-		if (choix.isEmpty()) return null;
-		for (int i = 0; i < choix.size(); i++) {
-			System.out.println((i + 1) + " : Borne " + (choix.get(i).getPosition() + 1));
-		}
-		return choix.get(this.lireEntier(message, 1, choix.size()) - 1);
+	private Borne choisirBorneParmi(List<Borne> bornes, String message) {
+	    if (bornes.isEmpty()) return null;
+	    return bornes.get(this.choisir(null, message, this.libellesBornes(bornes)) - 1);
 	}
 
 	/** Propose les destinations légales de Stratège, plus 0 pour défausser. */
-	private Borne choisirDestinationStratege(List<Borne> choix) {
-		System.out.println("0 : Défausser la carte");
-		for (int i = 0; i < choix.size(); i++) {
-			System.out.println((i + 1) + " : Borne " + (choix.get(i).getPosition() + 1));
-		}
-		int numero = this.lireEntier("Destination : ", 0, choix.size());
-		return numero == 0 ? null : choix.get(numero - 1);
+	private Borne choisirDestinationStratege(List<Borne> bornes) {
+		Map<String, String> choix = this.libellesBornes(bornes);
+	    choix.put("0", "Défausser la carte");
+	    int numero = this.choisir(null, "Destination :", choix);
+	    return numero == 0 ? null : bornes.get(numero - 1);
 	}
 
-	/**
-	 * Demande un numéro de borne.
-	 * @param plateau le plateau
-	 * @param message question affichée
-	 * @return la borne choisie
-	 */
-	private Borne lireBorne(Plateau plateau, String message) {
-		return plateau.getBorne(this.lireEntier(message, 1, 9) - 1);
-	}
-
+	
 	/**
 	 * Fait choisir une carte parmi celles d'une formation.
 	 *
@@ -244,16 +238,14 @@ public class StrategieHumaine implements StrategieJeu {
 		if (choix.isEmpty()) {
 			return null;
 		}
-		for (int i = 0; i < choix.size(); i++) {
-			System.out.println((i + 1) + " : " + choix.get(i));
-		}
-		return choix.get(this.lireEntier("Quelle carte ? ", 1, choix.size()) - 1);
+		return choix.get(this.choisir(null, "Quelle carte ?", this.numeroter(choix)) - 1);
 	}
 
 	@Override
 	public Paquet choisirPioche(Joueur joueur, Partie partie) {
 		if (!partie.getPioche().estVide() && !partie.getPiocheTactique().estVide()) {
-			int n = this.lireEntier("Piocher : 1 = carte Clan, 2 = carte Tactique : ", 1, 2);
+			int n = this.choisir(null, "Dans quelle pioche ?",
+			        this.numeroter(List.of("Carte Clan", "Carte Tactique")));
 			return n == 1 ? partie.getPioche() : partie.getPiocheTactique();
 		}
 		return StrategieJeu.super.choisirPioche(joueur, partie);
@@ -265,10 +257,8 @@ public class StrategieHumaine implements StrategieJeu {
 		List<Carte> restantes = new ArrayList<>(joueur.getMain());
 		int n = Math.min(nombre, restantes.size());
 		while (choisies.size() < n) {
-			for (int i = 0; i < restantes.size(); i++) {
-				System.out.println((i + 1) + " : " + restantes.get(i));
-			}
-			int numero = this.lireEntier("Carte a remettre sous la pioche : ", 1, restantes.size());
+			int numero = this.choisir(null, "Carte à remettre sous la pioche :",
+		            this.numeroter(restantes));
 			choisies.add(restantes.remove(numero - 1));
 		}
 		return choisies;
@@ -276,9 +266,12 @@ public class StrategieHumaine implements StrategieJeu {
 
 	@Override
 	public List<Integer> choisirRevendications(Joueur joueur, Plateau plateau) {
+		Plateau aDessiner = plateau;
 		while (true) {
-			System.out.println("Bornes a revendiquer (numeros 1 a 9 separes par des espaces, vide = aucune) : ");
-			String ligne = Terminal.SAISIE.nextLine().trim();
+			String ligne = Controleur.getInstance().demander(new Demande(aDessiner,
+	                joueur.getNom() + ", bornes à revendiquer (ex : 1 3, vide = aucune) :",
+	                this.libellesBornes(plateau.getBornes()), true));
+			aDessiner = null;
 			List<Integer> positions = new ArrayList<>();
 			boolean correct = true;
 			if (!ligne.isEmpty()) {
@@ -298,7 +291,7 @@ public class StrategieHumaine implements StrategieJeu {
 			if (correct) {
 				return positions;
 			}
-			System.out.println("Saisie incorrecte, recommencez.");
+			this.informer("Saisie incorrecte, recommencez.");
 		}
 	}
 }

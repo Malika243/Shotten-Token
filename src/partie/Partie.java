@@ -202,14 +202,7 @@ public class Partie implements Serializable {
 	    }
 	}
 
-	/**
-	 * Cartes qui combattent et qui peuvent encore être posées : toutes celles qui ne sont
-	 * ni sur le plateau ni dans la défausse. Les troupes d'élite (Joker...) en font partie,
-	 * et la main du joueur n'est pas écartée (règle sur la preuve irréfutable).
-	 */
-	public List<Combattante> cartesPossibles() {
-		return this.cartesPossibles(null);
-	}
+	
 
 	/**
 	 * Cartes combattantes encore inconnues qui pourraient compléter la formation adverse.

@@ -18,6 +18,7 @@ import joueurs.StrategieHumaine;
 import joueurs.StrategieJeu;
 import joueurs.StrategieOffensive;
 import partie.Partie;
+import controleur.Controleur;
 
 /**
  * Interface en ligne de commande : menu de démarrage puis déroulement de la partie.
@@ -87,8 +88,12 @@ public class Terminal {
 	 */
 	private static Joueur creerJoueur(int numero) {
 		if (lireOuiNon("Joueur " + numero + " physique")) {
-			System.out.print("Nom : ");
-			return new JoueurPhysique(SAISIE.nextLine().trim(), new StrategieHumaine());
+			String saisi = "";
+			while (saisi.isEmpty()) {
+			    System.out.print("Nom : ");
+			    saisi = SAISIE.nextLine().trim();
+			}
+			return new JoueurPhysique(saisi, new StrategieHumaine());
 		}
 		int choix = lireEntier("Stratégie du joueur virtuel : 1 = aléatoire, 2 = offensive, 3 = défensive : ", 1, 3);
 		StrategieJeu strategie;
@@ -150,8 +155,17 @@ public class Terminal {
 		if (partie == null) {
 			partie = nouvellePartie();
 		}
-		partie.ajouterObservateur((p, message) -> System.out.println(message));
+		VueConsole console = new VueConsole();
+		Controleur.getInstance().ajouterVue(console);
+		partie.ajouterObservateur((p, message) -> {
+		    if (message.contains("manche")) {
+		        Affichage.plateau(p.getPlateau());
+		    }
+		    Controleur.getInstance().message(message);
+		});
+		console.ecouterClavier();
 		Joueur gagnant = partie.jouerPartie();
+		new File(FICHIER_SAUVEGARDE).delete(); 
 		System.out.println("Vainqueur : " + gagnant.getNom());
 	}
 }

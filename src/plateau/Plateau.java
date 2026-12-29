@@ -77,7 +77,6 @@ public class Plateau implements Serializable{
 		return this.bornesDe(joueur).size();
 	}
 	
-	// ici faut ajouter aJokerDe(joueur joueur) boolean
 	
 	/**
 	 * Indique si le joueur a trois bornes adjacentes.
